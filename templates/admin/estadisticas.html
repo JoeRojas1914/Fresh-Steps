@@ -94,16 +94,15 @@
         </button>
     </header>
     <div class="st-resumen-cuerpo">
-        {# Fila 1: el dinero que entra y sale. Fila 2: lo que se vendió. #}
         <div class="st-fila st-fila--principal">
-            {{ celda("gananciaMes", "Ganancia",   "Ingresos menos gastos", sensible=True, principal=True) }}
-            {{ celda("ingresosMes", "Ingresos",   "Lo que se cobró en el periodo", sensible=True) }}
-            {{ celda("gastosMes",   "Gastos",     "Gastos registrados",    sensible=True) }}
-            {{ celda("saldoCobrar", "Por cobrar", "Saldo pendiente de estas ventas", sensible=True) }}
+            {{ celda("gananciaMes",  "Ganancia",        "Ingresos menos gastos", sensible=True, principal=True) }}
+            {{ celda("totalVendido", "Total de ventas", "Precio de las ventas, antes de descuentos", sensible=True) }}
+            {{ celda("ingresosMes",  "Ingresos",        "Lo que se cobró en el periodo", sensible=True) }}
+            {{ celda("gastosMes",    "Gastos",          "Gastos registrados",    sensible=True) }}
         </div>
         <div class="st-fila st-fila--cuatro">
-            {{ celda("totalVendido",   "Total de ventas", "Precio de las ventas, antes de descuentos", sensible=True) }}
-            {{ celda("descuentosMes",  "Descuentos",      "Descuentos dados en estas ventas", sensible=True) }}
+            {{ celda("margenMes",      "Margen de ganancia", "Cuánto de cada peso cobrado queda como ganancia") }}
+            {{ celda("saldoCobrar",    "Por cobrar",       "Saldo pendiente de estas ventas", sensible=True) }}
             {{ celda("totalVentas",    "Número de ventas", "Recibos registrados") }}
             {{ celda("ticketPromedio", "Ticket promedio", "Promedio por venta, con descuento", sensible=True) }}
         </div>
@@ -203,15 +202,17 @@
         </div>
     </div>
 
-    <div class="stats-page">
+    {# Solo Fresh Steps o Confección; muestra los 10 servicios más usados #}
+    <div id="card-servicios" class="stats-page d-none">
         <div class="stats-card full-width">
             <h2 class="stats-title">Uso de servicios</h2>
+            <p class="stats-nota">Los 10 servicios más usados en el periodo.</p>
             <div class="st-chart st-chart--auto"><canvas id="serviciosChart"></canvas></div>
         </div>
     </div>
 
-    {# Solo con Todos o Calzado; se oculta si no llegó calzado en el periodo #}
-    <div id="card-calzado" class="stats-page">
+    {# Solo Fresh Steps; se oculta si no llegó calzado en el periodo #}
+    <div id="card-calzado" class="stats-page d-none">
         <div class="stats-card">
             <h2 class="stats-title">Marcas de calzado más comunes</h2>
             <p class="stats-nota">Artículos de calzado recibidos en el periodo, por marca.</p>

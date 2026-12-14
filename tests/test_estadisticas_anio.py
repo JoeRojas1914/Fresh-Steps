@@ -119,12 +119,23 @@ def test_top_calzado_rechaza_campo_no_permitido():
         obtener_top_calzado(HOY, HOY, "id_articulo; DROP TABLE venta")
 
 
-def test_api_calzado_solo_con_todos_o_calzado(app, venta_pendiente):
+def test_api_calzado_solo_con_fresh_steps(app, venta_pendiente):
     hoy = HOY.isoformat()
-    con, _ = dashboard_api_service({"inicio": hoy, "fin": hoy, "id_negocio": "all", "modo": "dia"})
-    sin, _ = dashboard_api_service({"inicio": hoy, "fin": hoy, "id_negocio": "2", "modo": "dia"})
+    con, _ = dashboard_api_service({"inicio": hoy, "fin": hoy, "id_negocio": "1", "modo": "dia"})
     assert any(m["nombre"] == "Nike" for m in con["calzado_marcas"])
-    assert sin["calzado_marcas"] == [] and sin["calzado_tipos"] == []
+    for neg in ("all", "2", "3"):
+        sin, _ = dashboard_api_service({"inicio": hoy, "fin": hoy, "id_negocio": neg, "modo": "dia"})
+        assert sin["calzado_marcas"] == [] and sin["calzado_tipos"] == []
+
+
+def test_api_uso_servicios_solo_fresh_steps_y_confeccion(app, venta_pendiente):
+    hoy = HOY.isoformat()
+    for neg in ("all", "3"):
+        sin, _ = dashboard_api_service({"inicio": hoy, "fin": hoy, "id_negocio": neg, "modo": "dia"})
+        assert sin["uso_servicios"] == []
+    for neg in ("1", "2"):
+        con, _ = dashboard_api_service({"inicio": hoy, "fin": hoy, "id_negocio": neg, "modo": "dia"})
+        assert len(con["uso_servicios"]) <= 10
 
 
 # ── Unir nombres mal escritos ────────────────────────────────────────────────

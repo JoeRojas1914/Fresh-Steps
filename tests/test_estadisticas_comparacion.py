@@ -72,7 +72,7 @@ def test_api_devuelve_cifras_del_periodo_anterior():
     })
     ant = resultado["kpis"]["anterior"]
     assert set(ant) == {"ingresos", "gastos", "ganancia", "ticket_promedio", "num_ventas",
-                        "total_vendido", "descuentos"}
+                        "total_vendido", "descuentos", "margen"}
     assert ant["ganancia"] == ant["ingresos"] - ant["gastos"]
 
 

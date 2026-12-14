@@ -198,6 +198,8 @@ body.montos-visibles .st-kpi-num.dato-sensible .kpi-anim-num { filter: none; }
     margin: 0 0 16px;
     flex-wrap: wrap;
 }
+/* Sin esto, el display:flex de arriba le gana a .d-none (misma especificidad, va después) */
+.stats-page.d-none { display: none; }
 .tab-panel { padding-top: 16px; }
 
 .stats-card {

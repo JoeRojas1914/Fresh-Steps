@@ -375,7 +375,7 @@ async function cargarDashboard() {
         setKpi("saldoCobrar",    k.saldo_por_cobrar, undefined,      true);
         setKpi("totalVentas",    k.num_ventas,       k.ventas_pct,   false, false, ant.num_ventas);
         setKpi("totalVendido",   k.total_vendido,    k.vendido_pct,  true,  false, ant.total_vendido);
-        setKpi("descuentosMes",  k.descuentos,       k.descuentos_pct, true, true, ant.descuentos);
+        setMargen(k.margen, k.margen_pts, ant.margen);
 
         // ── Series en el tiempo ──
         const setTotal = (id, valor, monetario=false) => {
@@ -426,7 +426,10 @@ async function cargarDashboard() {
             const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : "Otro";
             setBarrasH(metodosPagoChart, data.metodos_pago, x => x.total, x => cap(x.metodo));
         }
-        if (data.uso_servicios) setBarrasH(serviciosChart, data.uso_servicios, x => x.total, x => x.nombre);
+        // El servidor solo manda servicios para Fresh Steps y Confección
+        const servicios = data.uso_servicios || [];
+        document.getElementById("card-servicios")?.classList.toggle("d-none", !servicios.length);
+        setBarrasH(serviciosChart, servicios, x => x.total, x => x.nombre);
 
         const cardCalzado = document.getElementById("card-calzado");
         const marcas = data.calzado_marcas || [], tipos = data.calzado_tipos || [];
@@ -549,6 +552,20 @@ function setKpi(id, valor, pct, monetario, invert=false, anterior) {
     const delta = document.getElementById(`${id}Delta`);
     if (delta && pct !== undefined) delta.innerHTML = textoCambio(pct, anterior, monetario, invert);
     countUp(el.querySelector(".kpi-anim-num"), Number(valor || 0), monetario);
+}
+// El margen ya es un %, así que el cambio se muestra en puntos ("▲ 5 pts"), no en %
+function setMargen(margen, pts, anterior) {
+    const el = document.getElementById("margenMes");
+    const delta = document.getElementById("margenMesDelta");
+    if (!el) return;
+    el.textContent = margen === null || margen === undefined ? "—" : fmtPct(margen);
+    if (!delta) return;
+    if (margen === null || margen === undefined) { delta.textContent = "Sin ingresos en el periodo"; return; }
+    const antes = anterior === null || anterior === undefined ? "" : ` · antes ${fmtPct(anterior)}`;
+    if (pts === null || pts === undefined) { delta.textContent = `Sin datos del periodo anterior${antes}`; return; }
+    if (pts === 0) { delta.textContent = `Sin cambio${antes}`; return; }
+    const ptsTxt = Math.abs(pts).toLocaleString("es-MX", { maximumFractionDigits: 1 });
+    delta.innerHTML = `<strong class="${pts > 0 ? "st-delta--bien" : "st-delta--mal"}">${pts > 0 ? "▲" : "▼"} ${ptsTxt} pts</strong>${antes}`;
 }
 function mostrarError(msg) {
     let el = document.getElementById("dashboard-error");

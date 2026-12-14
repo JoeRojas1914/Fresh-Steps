@@ -135,6 +135,13 @@ def _pct_cambio(actual, anterior) -> float | None:
     return round((actual - anterior) / anterior * 100, 1)
 
 
+def _margen(ingresos, gastos) -> float | None:
+    """Margen de ganancia en %: (ingresos - gastos) / ingresos. None si no hubo ingresos."""
+    if not ingresos or ingresos <= 0:
+        return None
+    return round((ingresos - gastos) / ingresos * 100, 1)
+
+
 def _calcular_kpis(inicio: date, fin: date, id_negocio) -> dict:
     total_ingresos              = obtener_total_ingresos(inicio, fin, id_negocio)
     total_gastos                = obtener_total_gastos(inicio,   fin, id_negocio)
@@ -149,6 +156,7 @@ def _calcular_kpis(inicio: date, fin: date, id_negocio) -> dict:
         "ingresos":         total_ingresos,
         "gastos":           total_gastos,
         "ganancia":         total_ingresos - total_gastos,
+        "margen":           _margen(total_ingresos, total_gastos),
         "ticket_promedio":  ticket_promedio,
         "num_ventas":       num_ventas,
         "total_ventas":     num_ventas,
@@ -164,6 +172,7 @@ def _calcular_comparativa(kpis: dict, inicio: date, fin: date, id_negocio,
     ticket_ant, ventas_ant = obtener_ticket_promedio(inicio_ant, fin_ant, id_negocio)
     ganancia_ant           = ingresos_ant - gastos_ant
     brutas_ant             = obtener_ventas_brutas(inicio_ant, fin_ant, id_negocio)
+    margen_ant             = _margen(ingresos_ant, gastos_ant)
 
     pcts = {
         "ingresos_pct": _pct_cambio(kpis["ingresos"],         ingresos_ant),
@@ -173,6 +182,9 @@ def _calcular_comparativa(kpis: dict, inicio: date, fin: date, id_negocio,
         "ventas_pct":   _pct_cambio(kpis["num_ventas"],       ventas_ant),
         "vendido_pct":    _pct_cambio(kpis["total_vendido"], brutas_ant["total_ventas"]),
         "descuentos_pct": _pct_cambio(kpis["descuentos"],    brutas_ant["descuentos"]),
+        # El margen ya es un %: se compara en puntos (35% → 40% = +5 pts), no en % de cambio
+        "margen_pts": (round(kpis["margen"] - margen_ant, 1)
+                       if kpis["margen"] is not None and margen_ant is not None else None),
         # Cifras del periodo anterior, para mostrar "antes $X" junto a cada %
         "anterior": {
             "ingresos":        ingresos_ant,
@@ -182,6 +194,7 @@ def _calcular_comparativa(kpis: dict, inicio: date, fin: date, id_negocio,
             "num_ventas":      ventas_ant,
             "total_vendido":   brutas_ant["total_ventas"],
             "descuentos":      brutas_ant["descuentos"],
+            "margen":          margen_ant,
         },
     }
     periodo_anterior_str = {"inicio": inicio_ant.isoformat(), "fin": fin_ant.isoformat()}
@@ -292,7 +305,8 @@ def _cargar_series(inicio: date, fin: date, id_negocio, granularidad: str, agrup
     else:
         gastos_semanales = obtener_gastos_por_semana_y_proveedor(inicio, fin, id_negocio, periodo=periodo)
     ventas_prepago     = obtener_ventas_con_y_sin_prepago(inicio, fin, id_negocio)
-    uso_servicios      = obtener_uso_servicios(inicio, fin, id_negocio)
+    # Uso de servicios: solo Fresh Steps (1) y Confección (2), top 10
+    uso_servicios      = obtener_uso_servicios(inicio, fin, id_negocio) if str(id_negocio) in ("1", "2") else []
     ventas_por_dia     = obtener_ventas_por_dia(inicio, fin, id_negocio)
     top_clientes       = obtener_top_clientes(inicio, fin, id_negocio)
     tiempo_entrega     = obtener_tiempo_promedio_entrega(inicio, fin, id_negocio)
@@ -301,7 +315,8 @@ def _cargar_series(inicio: date, fin: date, id_negocio, granularidad: str, agrup
     hora_recepcion     = obtener_hora_pico_recepcion(inicio, fin, id_negocio)
     hora_entrega       = obtener_hora_pico_entrega(inicio, fin, id_negocio)
     clientes_unicos    = obtener_clientes_unicos(inicio, fin, id_negocio)
-    hay_calzado        = str(id_negocio) in ("all", "1")
+    # Gráficas de calzado: solo Fresh Steps (1)
+    hay_calzado        = str(id_negocio) == "1"
     calzado_marcas     = agrupar_nombres_similares(obtener_top_calzado(inicio, fin, "marca")) if hay_calzado else []
     calzado_tipos      = agrupar_nombres_similares(obtener_top_calzado(inicio, fin, "tipo"))  if hay_calzado else []
 
@@ -392,6 +407,8 @@ def exportar_estadisticas_service(args):
         ("Ingresos (cobrado)", kpis["ingresos"],         '#,##0.00'),
         ("Gastos",            kpis["gastos"],            '#,##0.00'),
         ("Ganancia",          kpis["ganancia"],          '#,##0.00'),
+        ("Margen de ganancia",
+         kpis["margen"] / 100 if kpis["margen"] is not None else "Sin ingresos", '0.0%'),
         ("Número de ventas",  kpis["num_ventas"],        '#,##0'),
         ("Ticket promedio",   kpis["ticket_promedio"],   '#,##0.00'),
         ("Saldo por cobrar",  kpis["saldo_por_cobrar"],  '#,##0.00'),

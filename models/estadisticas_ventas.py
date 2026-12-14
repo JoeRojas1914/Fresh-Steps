@@ -354,7 +354,8 @@ def obtener_unidades_por_dia_rango(inicio: date, fin: date, id_negocio: str, col
     return resultado
 
 
-def obtener_uso_servicios(inicio, fin, id_negocio, col: str = "fecha_recibo"):
+def obtener_uso_servicios(inicio, fin, id_negocio, col: str = "fecha_recibo", limite: int = 10):
+    """Los `limite` servicios más usados en el rango."""
     col = _col_v(col)
     sql = f"""
         SELECT s.nombre, COUNT(*) total
@@ -367,7 +368,8 @@ def obtener_uso_servicios(inicio, fin, id_negocio, col: str = "fecha_recibo"):
     """
     params = [inicio, fin]
     sql += sql_negocios(params, id_negocio, "v.id_negocio")
-    sql += " GROUP BY s.id_servicio ORDER BY total DESC"
+    sql += " GROUP BY s.id_servicio ORDER BY total DESC, s.nombre LIMIT %s"
+    params.append(int(limite))
 
     with get_db() as (_, cursor):
         cursor.execute(sql, params)
