@@ -86,6 +86,12 @@
   background-color: #f0f7ff;
 }
 
+
+.table--compacta > thead > tr > th,
+.table--compacta > tbody > tr:not(.table--details) > td {
+  white-space: nowrap;
+}
+
 .table--details td {
   padding: 0;
   background: #f8fbff;

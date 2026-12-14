@@ -5,6 +5,7 @@
 {% from "components/pagination.html" import pagination %}
 {% from "components/empty_state.html" import fila_vacia %}
 {% from "components/contador_ventas.html" import contador_ventas %}
+{% from "macros/saldo.html" import celda_saldo %}
 
 <div id="toast-container"></div>
 
@@ -18,12 +19,10 @@
 "Teléfono",
 {"label": "Fecha recibo", "sort": "fecha_recibo"},
 {"label": "Fecha lista", "sort": "fecha_lista"},
-{"label": "Total", "sort": "total"},
-"Monto prepago",
-"Pago a deber",
+{"label": "Saldo pendiente", "sort": "saldo"},
 "Detalles",
 "Acción"
-], orden, direccion) %}
+], orden, direccion, clase="table--compacta") %}
 
 
 {% for v in ventas %}
@@ -55,17 +54,7 @@
         </span>
     </td>
 
-    <td>{{ total|dinero }}</td>
-
-    <td>
-        {% if v.total_pagado > 0 %}
-            {{ pagado|dinero }}
-        {% else %}
-            <span class="dim-soft nowrap">Sin prepago</span>
-        {% endif %}
-    </td>
-
-    <td>{{ deuda|dinero }}</td>
+    {{ celda_saldo(total, pagado, deuda) }}
 
     <td>
         <button class="btn btn--info btn--sm btn-detalles" data-id="{{ v.id_venta }}">
@@ -86,7 +75,7 @@
 </tr>
 
 <tr id="detalles-{{ v.id_venta }}" class="table--details d-none">
-    <td colspan="11">
+    <td colspan="9">
         <div class="detalles-box">
             {{ detalles_encabezado(v) }}
 
@@ -114,7 +103,7 @@
 </tr>
 
 {% else %}
-{% call fila_vacia(11) %}
+{% call fila_vacia(9) %}
     {% if q or articulo or id_venta or (id_negocio and session.rol == 'admin') %}
         No se encontraron resultados con estos filtros.
     {% else %}

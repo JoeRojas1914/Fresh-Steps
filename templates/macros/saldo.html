@@ -1,0 +1,11 @@
+{# Celda "Saldo pendiente" de las tablas de ventas pendientes y listas.
+   Muestra solo lo que falta cobrar; el desglose (total y pagado) va en el tooltip. #}
+{% macro celda_saldo(total, pagado, saldo) %}
+<td title="Total {{ total|dinero }} · Pagado {{ pagado|dinero }}">
+    {% if saldo > 0 %}
+        {{ saldo|dinero }}
+    {% else %}
+        <span class="status status--ok">Pagado</span>
+    {% endif %}
+</td>
+{% endmacro %}

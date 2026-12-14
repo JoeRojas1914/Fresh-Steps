@@ -107,6 +107,12 @@ COLUMNAS_ORDEN_VENTAS = {
     "total":          "v.total",
 }
 
+COLUMNAS_ORDEN_ENTREGAS = {
+    **COLUMNAS_ORDEN_VENTAS,
+    "saldo": "(v.total - COALESCE((SELECT SUM(ps.monto) FROM pago_venta ps"
+             " WHERE ps.id_venta = v.id_venta), 0))",
+}
+
 
 def construir_order_by(
     orden,

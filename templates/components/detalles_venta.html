@@ -3,9 +3,7 @@
    #lista-detalles-{id} (static/js/pages/detalles_venta.js). #}
 
 {% macro detalles_encabezado(v, titulo="Detalles de la venta") %}
-<div class="detalles-title"><i data-lucide="receipt" width="16" height="16"></i> {{ titulo }}
-    {% if (v.cantidad_descuento or 0) > 0 %}<span class="status status--warn detalles-aviso-descuento">Con descuento de {{ v.cantidad_descuento|dinero }}</span>{% endif %}
-</div>
+<div class="detalles-title"><i data-lucide="receipt" width="16" height="16"></i> {{ titulo }}</div>
 
 <ul class="detalles-list" id="lista-detalles-{{ v.id_venta }}" data-total="{{ v.total }}" data-descuento="{{ v.cantidad_descuento or 0 }}">
     <li class="dim-soft">Cargando detalles...</li>

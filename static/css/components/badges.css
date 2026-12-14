@@ -1,6 +1,6 @@
-/* ── Badges: estilo suave con punto ─────────────────────────
-   Fondo muy claro del color, texto del mismo color y un punto.
-   El color lo da --bc (texto/punto) y --bb (fondo).            */
+/* ── Badges: estilo suave ───────────────────────────────────
+   Fondo muy claro del color y texto del mismo color.
+   El color lo da --bc (texto) y --bb (fondo).                  */
 .status,
 .badge-negocio,
 .badge-hoy,
@@ -11,7 +11,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 9px 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -19,19 +19,6 @@
   white-space: nowrap;
   color: var(--bc);
   background: var(--bb);
-}
-
-.status::before,
-.badge-negocio::before,
-.badge-hoy::before,
-.badge-estado::before,
-.badge-semanas::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
 }
 
 /* Variantes por significado */

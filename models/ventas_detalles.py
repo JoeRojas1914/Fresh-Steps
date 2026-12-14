@@ -1,7 +1,7 @@
 import re
 
 from db import get_db
-from utils import construir_order_by, COLUMNAS_ORDEN_VENTAS
+from utils import construir_order_by, COLUMNAS_ORDEN_VENTAS, COLUMNAS_ORDEN_ENTREGAS
 
 COLUMNAS_ORDEN_PEDIDOS_CLIENTE = {
     **{k: v for k, v in COLUMNAS_ORDEN_VENTAS.items() if k != "cliente"},
@@ -191,7 +191,8 @@ def obtener_ventas_listas(id_negocio=None, id_venta=None, q=None, limit=None, of
         """
         sql_filtros, params = _filtros_entregas(id_negocio, id_venta, q, articulo)
         sql += sql_filtros
-        sql += construir_order_by(orden, direccion, "v.id_negocio ASC, v.id_venta ASC")
+        sql += construir_order_by(orden, direccion, "v.id_negocio ASC, v.id_venta ASC",
+                                  COLUMNAS_ORDEN_ENTREGAS)
         if limit is not None:
             sql += " LIMIT %s OFFSET %s"
             params.extend([limit, offset])
@@ -227,7 +228,8 @@ def obtener_entregas_pendientes(id_negocio=None, id_venta=None, q=None, limit=No
         sql_filtros, params = _filtros_entregas(id_negocio, id_venta, q, articulo)
         sql += sql_filtros
         sql += " GROUP BY v.id_venta"
-        sql += construir_order_by(orden, direccion, "v.fecha_estimada ASC, v.id_negocio ASC, v.id_venta ASC")
+        sql += construir_order_by(orden, direccion, "v.fecha_estimada ASC, v.id_negocio ASC, v.id_venta ASC",
+                                  COLUMNAS_ORDEN_ENTREGAS)
         if limit is not None:
             sql += " LIMIT %s OFFSET %s"
             params.extend([limit, offset])

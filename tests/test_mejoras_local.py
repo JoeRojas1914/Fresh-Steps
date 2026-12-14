@@ -4,7 +4,7 @@ Tests para las mejoras detectadas en el local:
 - Ordenamiento de todas las tablas por encabezado (construir_order_by + rutas)
 - Columna "Fecha de registro" en clientes
 """
-from utils import construir_order_by, COLUMNAS_ORDEN_VENTAS
+from utils import construir_order_by, COLUMNAS_ORDEN_VENTAS, COLUMNAS_ORDEN_ENTREGAS
 from models.estadisticas_ventas import contar_ventas_entregadas_hoy
 from models.clientes import COLUMNAS_ORDEN_CLIENTES
 from models.gastos import COLUMNAS_ORDEN_GASTOS
@@ -123,6 +123,21 @@ def test_listas_ordena_por_recibo(logged_client, db_conn, venta_pendiente, venta
     assert _pos(desc.data, id_b) < _pos(desc.data, id_a)
 
 
+def test_pendientes_ordena_por_saldo(logged_client, db_conn, venta_pendiente, venta_confeccion):
+    id_a, id_b = venta_pendiente["id_venta"], venta_confeccion["id_venta"]
+    _set(db_conn, "UPDATE venta SET total = 100 WHERE id_venta = %s", (id_a,))
+    _set(db_conn, "UPDATE venta SET total = 900 WHERE id_venta = %s", (id_b,))
+
+    url = "/ventas/pendientes?partial=1&q=TestNombre&orden=saldo&dir="
+    asc  = logged_client.get(url + "asc")
+    desc = logged_client.get(url + "desc")
+    assert asc.status_code == desc.status_code == 200
+    assert _pos(asc.data, id_a)  < _pos(asc.data, id_b)
+    assert _pos(desc.data, id_b) < _pos(desc.data, id_a)
+    assert "Saldo pendiente".encode() in asc.data
+    assert b"Sin prepago" not in asc.data
+
+
 def test_historial_fecha_entrega_nulls_al_final(logged_client, db_conn, venta_pendiente, venta_confeccion):
     id_entregada, id_pendiente = venta_pendiente["id_venta"], venta_confeccion["id_venta"]
     _set(db_conn, "UPDATE venta SET fecha_lista = NOW(), fecha_entrega = NOW() WHERE id_venta = %s",
@@ -145,20 +160,19 @@ def test_orden_invalido_no_rompe(logged_client):
 # Todas las tablas: cada columna ordenable genera SQL válido en ambas direcciones
 # ---------------------------------------------------------------------------
 
-# Pendientes y Listas no muestran fecha lista / fecha entrega como columna
-_SIN_FECHAS_CIERRE = {k for k in COLUMNAS_ORDEN_VENTAS if k not in ("fecha_lista", "fecha_entrega")}
-# Procesadas muestra "Fecha lista" en lugar de "Fecha estimada"
+
+_SIN_FECHAS_CIERRE = {k for k in COLUMNAS_ORDEN_ENTREGAS
+                      if k not in ("fecha_lista", "fecha_entrega", "total")}
 _COLUMNAS_LISTAS = (_SIN_FECHAS_CIERRE - {"fecha_estimada"}) | {"fecha_lista"}
 
-# (url, columnas permitidas en SQL, columnas con encabezado visible)
 _TABLAS = [
     ("/usuarios",          COLUMNAS_ORDEN_USUARIOS,  COLUMNAS_ORDEN_USUARIOS),
     ("/servicios",         COLUMNAS_ORDEN_SERVICIOS, COLUMNAS_ORDEN_SERVICIOS),
     ("/gastos",            COLUMNAS_ORDEN_GASTOS,    COLUMNAS_ORDEN_GASTOS),
     ("/pagos",             COLUMNAS_ORDEN_PAGOS,     COLUMNAS_ORDEN_PAGOS),
     ("/clientes",          COLUMNAS_ORDEN_CLIENTES,  COLUMNAS_ORDEN_CLIENTES),
-    ("/ventas/pendientes", COLUMNAS_ORDEN_VENTAS,    _SIN_FECHAS_CIERRE),
-    ("/ventas/listas",     COLUMNAS_ORDEN_VENTAS,    _COLUMNAS_LISTAS),
+    ("/ventas/pendientes", COLUMNAS_ORDEN_ENTREGAS,  _SIN_FECHAS_CIERRE),
+    ("/ventas/listas",     COLUMNAS_ORDEN_ENTREGAS,  _COLUMNAS_LISTAS),
     ("/ventas/historial",  COLUMNAS_ORDEN_HISTORIAL, COLUMNAS_ORDEN_HISTORIAL),
 ]
 

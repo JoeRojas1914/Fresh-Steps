@@ -38,15 +38,7 @@
             {% else %}—{% endif %}
         </td>
 
-        <td>
-            {% if p.tipo_pago == "efectivo" %}
-                <span class="status status--neutral">Efectivo</span>
-            {% elif p.tipo_pago == "transferencia" %}
-                <span class="status status--neutral">Transferencia</span>
-            {% elif p.tipo_pago == "tarjeta" %}
-                <span class="status status--neutral">Tarjeta</span>
-            {% else %}{{ p.tipo_pago or "—" }}{% endif %}
-        </td>
+        <td>{{ (p.tipo_pago or "—")|capitalize }}</td>
 
         <td>{{ p.monto|dinero }}</td>
 
