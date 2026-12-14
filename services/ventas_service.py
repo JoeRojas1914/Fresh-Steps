@@ -8,6 +8,7 @@ from models.ventas import (
     eliminar_venta,
     marcar_entregada,
     registrar_pago_final_y_entregar,
+    registrar_abono,
     marcar_como_lista,
     revertir_lista,
     obtener_venta,
@@ -205,6 +206,35 @@ def registrar_pago_final_service(data: dict, id_usuario: int) -> tuple[bool, str
         return False, str(e)
 
     return True, "Pago final registrado y venta marcada como entregada"
+
+
+def registrar_abono_service(data: dict, id_usuario: int) -> tuple[bool, str]:
+    """Registra un pago (abono) a una venta que todavía no se entrega.
+
+    La validación de estado y saldo ocurre dentro de la transacción de
+    `registrar_abono`; aquí solo se validan los datos recibidos."""
+    id_venta    = a_entero(data.get("id_venta"))
+    monto_raw   = data.get("monto")
+    metodo_pago = data.get("metodo_pago")
+
+    if not id_venta or monto_raw in (None, "") or not metodo_pago:
+        return False, "Datos incompletos para registrar el pago."
+
+    if metodo_pago not in METODOS_PAGO_VALIDOS:
+        return False, f"Método de pago no válido: '{metodo_pago}'"
+
+    monto = a_monto(monto_raw)
+    if monto is None:
+        return False, "El monto no es válido."
+    if monto <= 0:
+        return False, "El monto debe ser mayor a 0."
+
+    try:
+        registrar_abono(id_venta, monto, metodo_pago, id_usuario)
+    except ValueError as e:
+        return False, str(e)
+
+    return True, "Pago registrado correctamente"
 
 
 def eliminar_venta_service(id_venta: int, id_usuario: int | None = None) -> None:

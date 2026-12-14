@@ -9,9 +9,12 @@ def obtener_pagos_venta(ids_venta):
     with get_db() as (_, cursor):
         placeholders = ','.join(['%s'] * len(ids_venta))
         sql = (
-            "SELECT id_venta, monto, tipo_pago, tipo_pago_venta"
-            " FROM pago_venta"
-            " WHERE id_venta IN (" + placeholders + ")"
+            "SELECT pv.id_venta, pv.monto, pv.tipo_pago, pv.tipo_pago_venta,"
+            " pv.fecha_pago, u.usuario AS cobrado_por"
+            " FROM pago_venta pv"
+            " LEFT JOIN usuario u ON u.id_usuario = pv.id_usuario_cobro"
+            " WHERE pv.id_venta IN (" + placeholders + ")"
+            " ORDER BY pv.fecha_pago, pv.id_pago"
         )
         cursor.execute(sql, tuple(ids_venta))
 

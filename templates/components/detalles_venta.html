@@ -21,6 +21,9 @@
             {% if p.tipo_pago_venta %}
                 <span class="pago-tag">{{ p.tipo_pago_venta }}</span>
             {% endif %}
+            {% if p.cobrado_por %}
+                <span class="pago-usuario">por {{ p.cobrado_por }}</span>
+            {% endif %}
         </span>
         <span class="pago-monto">{{ p.monto|dinero }}</span>
     </div>

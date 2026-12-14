@@ -268,6 +268,20 @@
 .pago-fila .pago-monto { font-weight: 700; color: #0b3c5d; font-variant-numeric: tabular-nums; }
 .pago-fila .pago-monto.text-primary { color: #1e6fc2; }
 
+.pago-fila .pago-usuario { font-size: 12.5px; font-weight: 500; color: #64748b; }
+
+/* Dos bloques lado a lado (Historial: pagos | usuarios); en pantallas chicas, uno bajo otro */
+.detalles-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.detalles-cols .pago-fila { max-width: none; }
+
+@media (max-width: 768px) {
+  .detalles-cols { grid-template-columns: 1fr; }
+}
+
 .pago-fila .pago-tag {
   padding: 1px 8px;
   border-radius: 999px;

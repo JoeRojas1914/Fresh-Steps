@@ -32,7 +32,7 @@ async function verHistorialVenta(idVenta) {
             return;
         }
 
-        const ACCIONES_VALIDAS = new Set(["CREADO", "LISTA", "ENTREGADO", "ELIMINADO", "REVERTIDO", "EDITADO"]);
+        const ACCIONES_VALIDAS = new Set(["CREADO", "LISTA", "ENTREGADO", "ELIMINADO", "REVERTIDO", "EDITADO", "PAGO"]);
 
         tbody.innerHTML = data.map(h => {
             const accion = ACCIONES_VALIDAS.has(h.accion) ? h.accion : "DESCONOCIDO";
@@ -43,6 +43,13 @@ async function verHistorialVenta(idVenta) {
                 try {
                     const d = JSON.parse(h.datos_despues);
                     detalle = `Total: ${fmtDinero(d.total)}`;
+                } catch {}
+            }
+            if (accion === "PAGO" && h.datos_despues) {
+                try {
+                    const d = JSON.parse(h.datos_despues);
+                    const metodo = d.metodo_pago ? ` (${escapeHtml(d.metodo_pago)})` : "";
+                    detalle = `Pago: ${fmtDinero(d.monto)}${metodo} · Saldo: ${fmtDinero(d.saldo)}`;
                 } catch {}
             }
             if (accion === "EDITADO" && h.datos_antes && h.datos_despues) {

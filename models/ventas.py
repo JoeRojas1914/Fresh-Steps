@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from db import get_db
-from config import TIPO_PAGO_FINAL
+from config import TIPO_PAGO_FINAL, TIPO_PAGO_PREPAGO
 from utils import dinero
 from .ventas_crear import crear_venta
 from .ventas_historial import (
@@ -106,6 +106,48 @@ def registrar_pago_final_y_entregar(id_venta, monto: Decimal, metodo_pago, id_us
             WHERE id_venta = %s
         """, (id_usuario, id_venta))
         registrar_historial_venta(cursor, id_venta, "ENTREGADO", id_usuario)
+
+
+def registrar_abono(id_venta, monto: Decimal, metodo_pago, id_usuario):
+    """Registra un pago a una venta pendiente o lista (no entregada). Todo pago
+    antes de la entrega cuenta como prepago.
+
+    La venta se bloquea (FOR UPDATE) para que dos abonos simultáneos no pasen
+    del saldo. Lanza ValueError si la venta no existe, está eliminada, ya se
+    entregó, no tiene saldo o el monto es mayor al saldo pendiente."""
+    with get_db() as (_, cursor):
+        cursor.execute("""
+            SELECT total, fecha_entrega, eliminado
+            FROM venta
+            WHERE id_venta = %s
+            FOR UPDATE
+        """, (id_venta,))
+        venta = cursor.fetchone()
+        if not venta or venta["eliminado"]:
+            raise ValueError("La venta no existe.")
+        if venta["fecha_entrega"]:
+            raise ValueError("La venta ya fue entregada.")
+
+        cursor.execute(
+            "SELECT COALESCE(SUM(monto), 0) AS pagado FROM pago_venta WHERE id_venta = %s",
+            (id_venta,),
+        )
+        saldo = Decimal(str(venta["total"])) - Decimal(str(cursor.fetchone()["pagado"]))
+        if saldo <= 0:
+            raise ValueError("La venta no tiene saldo pendiente.")
+        if monto > saldo:
+            raise ValueError(f"El pago no puede ser mayor al saldo pendiente ({dinero(saldo)}).")
+
+        cursor.execute("""
+            INSERT INTO pago_venta
+                (id_venta, monto, tipo_pago, tipo_pago_venta, fecha_pago, id_usuario_cobro)
+            VALUES (%s, %s, %s, %s, NOW(), %s)
+        """, (id_venta, monto, metodo_pago, TIPO_PAGO_PREPAGO, id_usuario))
+        registrar_historial_venta(cursor, id_venta, "PAGO", id_usuario, None, {
+            "monto":       str(monto),
+            "metodo_pago": metodo_pago,
+            "saldo":       str(saldo - monto),
+        })
 
 
 def marcar_como_lista(id_venta, id_usuario=None):

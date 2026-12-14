@@ -9,6 +9,7 @@ from services.excel_ventas_service import exportar_historial_service
 from services.ventas_service import (
     listar_ventas_listas_service,
     registrar_pago_final_service,
+    registrar_abono_service,
     listar_entregas_pendientes_service,
     guardar_venta_service,
     marcar_lista_service,
@@ -241,6 +242,30 @@ def registrar_pago_final():
     data["id_venta"] = id_venta_pago
 
     ok, mensaje = registrar_pago_final_service(data, id_usuario)
+    if not ok:
+        return jsonify({"ok": False, "error": mensaje}), 400
+    return jsonify({"ok": True, "message": mensaje})
+
+
+@ventas_bp.route("/ventas/abono", methods=["POST"])
+@limiter.limit("30 per minute")
+def registrar_abono_route():
+    """Pago de una venta pendiente o lista, sin entregarla."""
+    data = request.get_json(silent=True) or {}
+    id_usuario = session.get("id_usuario")
+
+    id_venta_pago = a_entero(data.get("id_venta"))
+    if id_venta_pago is None:
+        return jsonify({"ok": False, "error": "Datos incompletos para registrar el pago."}), 400
+    if not puede_ver_venta(id_venta_pago, estricto=True):
+        return jsonify({"ok": False, "error": _SIN_PERMISO}), 403
+    data["id_venta"] = id_venta_pago
+
+    try:
+        ok, mensaje = registrar_abono_service(data, id_usuario)
+    except Exception:  # pragma: no cover
+        logger.exception("Error en registrar_abono id_venta=%s id_usuario=%s", id_venta_pago, id_usuario)
+        return jsonify({"ok": False, "error": "Error interno del servidor"}), 500
     if not ok:
         return jsonify({"ok": False, "error": mensaje}), 400
     return jsonify({"ok": True, "message": mensaje})

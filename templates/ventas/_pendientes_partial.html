@@ -83,6 +83,15 @@
                         <i data-lucide="receipt" width="14" height="14"></i> Ver ticket
                     </button>
 
+                {% if v.saldo_pendiente > 0 %}
+                    <button type="button"
+                            class="btn btn--success btn--sm btn-registrar-pago"
+                            data-id="{{ v.id_venta }}"
+                            data-saldo="{{ v.saldo_pendiente }}">
+                        <i data-lucide="hand-coins" width="14" height="14"></i> Registrar pago
+                    </button>
+                {% endif %}
+
                 {% if session.get("rol") == "admin" %}
                     <a href="{{ url_for('ventas.editar_venta_get', id_venta=v.id_venta) }}"
                        class="btn btn--warning btn--sm">

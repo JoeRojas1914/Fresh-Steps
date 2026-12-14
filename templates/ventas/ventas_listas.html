@@ -3,7 +3,7 @@
 {% from "macros/badges.html" import badge_negocio %}
 {% from "components/alerts.html" import alerts %}
 {% from "components/table.html" import table %}
-{% from "components/modal.html" import modal, modal_eliminar_venta %}
+{% from "components/modal.html" import modal, modal_eliminar_venta, modal_registrar_pago %}
 {% from "components/pagination.html" import pagination %}
 {% from "components/filtros.html" import filtros_entregas %}
     <h1><i data-lucide="check-circle" width="24" height="24"></i> Entregas procesadas</h1>
@@ -71,6 +71,7 @@
 
 
 {{ modal_eliminar_venta() }}
+{{ modal_registrar_pago() }}
 
 {% call(section) modal("modalRevertir", "Regresar a pendiente", "sm") %}
   {% if section == 'body' %}
@@ -96,4 +97,5 @@
     <script type="module" src="{{ url_for('static', filename='js/pages/detalles_venta.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='js/pages/filtro_ventas.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='js/pages/entregas_listas.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/pages/registrar_pago.js') }}"></script>
 {% endblock %}

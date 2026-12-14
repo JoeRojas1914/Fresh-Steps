@@ -61,21 +61,26 @@
         <div class="detalles-box">
             {{ detalles_encabezado(v) }}
 
-            {{ pagos_registrados(v.pagos) }}
+            {# Pagos y usuarios lado a lado #}
+            <div class="detalles-cols">
+                <div>{{ pagos_registrados(v.pagos) }}</div>
 
-            <div class="pagos-title"><i data-lucide="user" width="14" height="14"></i> Usuarios</div>
-                {% if v.usuario_creo %}
-                <div class="pago-fila">
-                    <span class="pago-tipo">Registrada por</span>
-                    <span class="pago-monto text-primary">{{ v.usuario_creo }}</span>
+                <div>
+                    <div class="pagos-title"><i data-lucide="user" width="14" height="14"></i> Usuarios</div>
+                    {% if v.usuario_creo %}
+                    <div class="pago-fila">
+                        <span class="pago-tipo">Registrada por</span>
+                        <span class="pago-monto text-primary">{{ v.usuario_creo }}</span>
+                    </div>
+                    {% endif %}
+                    {% if v.usuario_entrego %}
+                    <div class="pago-fila">
+                        <span class="pago-tipo">Entregada por</span>
+                        <span class="pago-monto text-primary">{{ v.usuario_entrego }}</span>
+                    </div>
+                    {% endif %}
                 </div>
-                {% endif %}
-                {% if v.usuario_entrego %}
-                <div class="pago-fila">
-                    <span class="pago-tipo">Entregada por</span>
-                    <span class="pago-monto text-primary">{{ v.usuario_entrego }}</span>
-                </div>
-                {% endif %}
+            </div>
 
             <div class="btn-row">
                 <button type="button"

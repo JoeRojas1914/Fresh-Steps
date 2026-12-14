@@ -97,6 +97,14 @@
                         data-url="{{ url_for('ventas.venta_ticket', id_venta=v.id_venta) }}">
                     <i data-lucide="receipt" width="14" height="14"></i> Ver ticket
                 </button>
+                {% if deuda > 0 %}
+                <button type="button"
+                        class="btn btn--success btn--sm btn-registrar-pago"
+                        data-id="{{ v.id_venta }}"
+                        data-saldo="{{ deuda }}">
+                    <i data-lucide="hand-coins" width="14" height="14"></i> Registrar pago
+                </button>
+                {% endif %}
             </div>
         </div>
     </td>

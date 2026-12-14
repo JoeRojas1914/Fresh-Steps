@@ -22,6 +22,45 @@
 {% endmacro %}
 
 
+{# Registrar un pago (abono) a una venta pendiente o lista, sin entregarla.
+   Lo abre .btn-registrar-pago (static/js/pages/registrar_pago.js). #}
+{% macro modal_registrar_pago() %}
+<div id="modalRegistrarPago" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalRegistrarPago_title" aria-hidden="true">
+  <div class="modal__dialog modal--sm">
+    <div class="modal__header">
+      <h2 id="modalRegistrarPago_title" class="modal__title">Registrar pago</h2>
+      <button class="modal__close" data-modal-close="modalRegistrarPago" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="modal__body">
+      <div class="entrega-saldo">
+        <span class="entrega-saldo__label">Saldo pendiente</span>
+        <span class="entrega-saldo__monto" id="abonoSaldo"></span>
+      </div>
+      <div class="modal-field mt-16">
+        <label for="abonoMonto">Monto ($)</label>
+        <input type="number" id="abonoMonto" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
+      </div>
+      <div class="modal-field">
+        <label for="abonoMetodo">Método de pago</label>
+        <div class="select-wrapper">
+          <select id="abonoMetodo">
+            <option value="">-- Selecciona --</option>
+            <option value="efectivo">Efectivo</option>
+            <option value="tarjeta">Tarjeta</option>
+            <option value="transferencia">Transferencia</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--secondary" data-modal-close="modalRegistrarPago">Cancelar</button>
+      <button id="btnConfirmarAbono" class="btn btn--primary btn--lg" disabled>Registrar pago</button>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+
 {% macro modal_eliminar_venta() %}
 <div id="modalEliminarVenta" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalEliminarVenta_title" aria-hidden="true">
   <div class="modal__dialog modal--sm">

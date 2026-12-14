@@ -42,6 +42,7 @@ RUTAS_CAJA = {
     "ventas.abrir_whatsapp",
     "ventas.venta_ticket",
     "ventas.registrar_pago_final",
+    "ventas.registrar_abono_route",
     "ventas.detalles_venta",
     "ventas.historial_ventas",         
     "ventas.historial_venta_por_id",
